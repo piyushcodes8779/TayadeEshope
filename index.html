@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}TayadeEshop - Home{% endblock %}
+
+{% block content %}
+    {% if not search_query %}
+        <!-- Store Hero Banner -->
+        <section class="hero-banner mb-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    
+                    <h1 class="display-6 fw-bold mb-3">
+                        Quality Products, Delivered Right to Your Doorstep.
+                    </h1>
+                    <p class="lead text-white-50 mb-4">
+                        Explore smartphones, laptops, footwear, audio gear, and everyday essentials
+                        at honest prices.
+                    </p>
+                    <a href="#products-section" class="btn btn-warning fw-semibold px-4 py-2">
+                        Shop Now <i class="bi bi-arrow-down-short ms-1"></i>
+                    </a>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Section Header & Search Status -->
+    <section id="products-section">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                {% if search_query %}
+                    <h2 class="h3 fw-bold mb-1">
+                        Search results for "<span class="text-primary">{{ search_query }}</span>"
+                    </h2>
+                    <p class="text-muted mb-0">
+                        Found {{ products|length }} matching product{{ 's' if products|length != 1 else '' }}.
+                    </p>
+                {% else %}
+                    <h2 class="h3 fw-bold mb-1">Featured Products</h2>
+                    <p class="text-muted mb-0">Browse all available products on TayadeEshop</p>
+                {% endif %}
+            </div>
+
+            {% if search_query %}
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm align-self-start">
+                    <i class="bi bi-x-circle me-1"></i>Clear Search
+                </a>
+            {% endif %}
+        </div>
+
+        {% if products %}
+            <!-- Product Cards Grid -->
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                {% for product in products %}
+                    <div class="col">
+                        <div class="card h-100 product-card">
+                            <a href="{{ url_for('product_details', product_id=product['id']) }}"
+                               class="text-decoration-none">
+                                <div class="product-img-wrapper">
+                                    <!--
+                                        Product image path comes from SQLite `image_path`
+                                        (e.g., 'images/mobile.jpg' -> static/images/mobile.jpg).
+                                        Update image paths easily in products_data.py + update_products.py.
+                                    -->
+                                    <img src="{{ url_for('static', filename=product['image_path']) }}"
+                                         class="product-img"
+                                         alt="{{ product['name'] }}">
+                                </div>
+                            </a>
+
+                            <div class="card-body d-flex flex-column p-4">
+                                <div class="mb-2">
+                                    <span class="category-badge">{{ product['category'] }}</span>
+                                </div>
+
+                                <h5 class="product-title mb-2">
+                                    <a href="{{ url_for('product_details', product_id=product['id']) }}"
+                                       class="text-decoration-none text-dark">
+                                        {{ product['name'] }}
+                                    </a>
+                                </h5>
+
+                                <p class="text-muted small mb-3 flex-grow-1">
+                                    {{ product['description'][:95] }}{% if product['description']|length > 95 %}...{% endif %}
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                    <span class="product-price">{{ product['price'] | format_inr }}</span>
+                                    <a href="{{ url_for('product_details', product_id=product['id']) }}"
+                                       class="btn btn-primary btn-sm px-3 fw-semibold">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Empty Search Result Message -->
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center my-4">
+                <div class="mb-3">
+                    <i class="bi bi-search display-4 text-muted"></i>
+                </div>
+                <h4 class="fw-bold">No products found</h4>
+                <p class="text-muted mb-4">
+                    We could not find any products matching "<strong>{{ search_query }}</strong>".
+                    Try searching with a different product name.
+                </p>
+                <div>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary px-4">
+                        <i class="bi bi-arrow-left me-1"></i>View All Products
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - TayadeEshop{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card auth-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="fs-2 text-primary mb-2">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <h2 class="h3 fw-bold mb-1">Create Your Account</h2>
+                <p class="text-muted small mb-0">Join TayadeEshop to start placing orders</p>
+            </div>
+
+            <form action="{{ url_for('signup') }}" method="POST" class="needs-validation" novalidate>
+                <div class="mb-3">
+                    <label for="full_name" class="form-label fw-semibold">Full Name</label>
+                    <input type="text"
+                           class="form-control"
+                           id="full_name"
+                           name="full_name"
+                           value="{{ full_name | default('') }}"
+                           placeholder="e.g. Rahul Tayade"
+                           minlength="2"
+                           required>
+                    <div class="invalid-feedback">Please enter your full name (at least 2 characters).</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-semibold">Email Address</label>
+                    <input type="email"
+                           class="form-control"
+                           id="email"
+                           name="email"
+                           value="{{ email | default('') }}"
+                           placeholder="you@example.com"
+                           required>
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <div class="input-group">
+                        <input type="password"
+                               class="form-control"
+                               id="password"
+                               name="password"
+                               placeholder="Minimum 6 characters"
+                               minlength="6"
+                               required>
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <div class="invalid-feedback">Password must be at least 6 characters long.</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+                    <div class="input-group">
+                        <input type="password"
+                               class="form-control"
+                               id="confirm_password"
+                               name="confirm_password"
+                               placeholder="Re-enter your password"
+                               minlength="6"
+                               required>
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="confirm_password" aria-label="Show confirm password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <div class="invalid-feedback">Passwords must match.</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    Create Account
+                </button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center text-muted small mb-0">
+                Already have an account?
+                <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none">Log In</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

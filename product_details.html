@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product['name'] }} - TayadeEshop{% endblock %}
+
+{% block content %}
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item text-muted">{{ product['category'] }}</li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product['name'] }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 align-items-start">
+        <!-- Product Image -->
+        <div class="col-lg-5">
+            <div class="detail-img-card">
+                <img src="{{ url_for('static', filename=product['image_path']) }}"
+                     class="detail-img"
+                     alt="{{ product['name'] }}">
+            </div>
+        </div>
+
+        <!-- Product Info & Place Order Section -->
+        <div class="col-lg-7">
+            <div class="mb-2">
+                <span class="category-badge">{{ product['category'] }}</span>
+            </div>
+            <h1 class="h2 fw-bold mb-2">{{ product['name'] }}</h1>
+            <div class="fs-3 fw-bold text-primary mb-3">
+                {{ product['price'] | format_inr }}
+            </div>
+            <p class="text-secondary lh-lg mb-4">
+                {{ product['description'] }}
+            </p>
+
+            <!-- Place Order Box -->
+            <div class="order-box" id="place-order-section">
+                <h4 class="h5 fw-bold mb-3">
+                    <i class="bi bi-truck me-2 text-primary"></i>Place Order
+                </h4>
+
+                {% if session.get('user_id') %}
+                    <form action="{{ url_for('place_order', product_id=product['id']) }}"
+                          method="POST"
+                          class="needs-validation"
+                          novalidate>
+
+                        <div class="row g-3">
+                            <div class="col-sm-4">
+                                <label for="quantity" class="form-label fw-semibold">Quantity</label>
+                                <input type="number"
+                                       class="form-control"
+                                       id="quantity"
+                                       name="quantity"
+                                       min="1"
+                                       max="10"
+                                       value="{{ form_data.quantity }}"
+                                       data-unit-price="{{ product['price'] }}"
+                                       required>
+                                <div class="invalid-feedback">Enter quantity (1 to 10).</div>
+                            </div>
+
+                            <div class="col-sm-8 d-flex align-items-end">
+                                <div class="w-100 p-2 px-3 rounded-3 bg-light border d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small fw-semibold">Order Total:</span>
+                                    <span id="live-total-price" class="fs-5 fw-bold text-primary">
+                                        {{ product['price'] | format_inr }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="customer_name" class="form-label fw-semibold">Recipient Name</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="customer_name"
+                                       name="customer_name"
+                                       value="{{ form_data.customer_name }}"
+                                       placeholder="Full name for delivery"
+                                       minlength="2"
+                                       required>
+                                <div class="invalid-feedback">Please enter the recipient's full name.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">Mobile Number</label>
+                                <input type="tel"
+                                       class="form-control"
+                                       id="phone"
+                                       name="phone"
+                                       value="{{ form_data.phone }}"
+                                       placeholder="10-digit mobile number"
+                                       pattern="[0-9]{10}"
+                                       maxlength="10"
+                                       required>
+                                <div class="invalid-feedback">Please enter a valid 10-digit mobile number.</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="address" class="form-label fw-semibold">Delivery Address</label>
+                                <textarea class="form-control"
+                                          id="address"
+                                          name="address"
+                                          rows="2"
+                                          placeholder="House No., Building, Street, Landmark"
+                                          minlength="5"
+                                          required>{{ form_data.address }}</textarea>
+                                <div class="invalid-feedback">Please enter your complete delivery address.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="city" class="form-label fw-semibold">City</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="city"
+                                       name="city"
+                                       value="{{ form_data.city }}"
+                                       placeholder="e.g. Pune"
+                                       minlength="2"
+                                       required>
+                                <div class="invalid-feedback">Please enter your city.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="pincode" class="form-label fw-semibold">Pincode</label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="pincode"
+                                       name="pincode"
+                                       value="{{ form_data.pincode }}"
+                                       placeholder="6-digit pincode"
+                                       pattern="[0-9]{6}"
+                                       maxlength="6"
+                                       required>
+                                <div class="invalid-feedback">Please enter a valid 6-digit pincode.</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid d-sm-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-4 fw-semibold">
+                                <i class="bi bi-check2-circle me-1"></i>Place Order
+                            </button>
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg px-4">
+                                Back to Products
+                            </a>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-light border mb-3">
+                        <i class="bi bi-lock-fill text-warning me-2"></i>
+                        Please <strong>log in</strong> to enter your delivery details and place an order.
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('login', next=url_for('product_details', product_id=product['id'])) }}"
+                           class="btn btn-primary px-4 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Login to Place Order
+                        </a>
+                        <a href="{{ url_for('signup') }}" class="btn btn-outline-primary px-4">
+                            Create Account
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
